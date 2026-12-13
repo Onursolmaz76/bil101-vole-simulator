@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Sanal ortam
+venv/
+.venv/
+
+# Editör / işletim sistemi
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Çalıştırma çıktıları (testlerin beklenen çıktılarını YANLIŞLIKLA ignore etmeyin)
+*.log
+output_*.txt
