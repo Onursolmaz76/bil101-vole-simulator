@@ -14,7 +14,7 @@ Her üye kendi modülünden bireysel olarak sorumludur ve kendi adına commit at
 
 | Rol | Sorumlu Üye | Dosyalar | Sorumluluk Kapsamı |
 | :--- | :--- | :--- | :--- |
-| **A — Bellek ve Yükleyici** | *Ad Soyad* | `memory.py`, `vole.py` | 256 hücreli bellek, hata mesajlarıyla dosya okuma, `--start XY`, çıktı sıralaması (`OUTPUT`, `TRACE`, `FINAL STATE`), `1`, `2`, `3`, `D`, `E`, `F` işlem kodları |
+| **A — Bellek ve Yükleyici** | *Onur Solmaz* | `memory.py`, `vole.py` | 256 hücreli bellek, hata mesajlarıyla dosya okuma, `--start XY`, çıktı sıralaması (`OUTPUT`, `TRACE`, `FINAL STATE`), `1`, `2`, `3`, `D`, `E`, `F` işlem kodları |
 | **B — CPU Çekirdeği** | *Ad Soyad* | `cpu.py` | 16 yazmaç, `PC`/`IR`, getir-çöz-yürüt döngüsü, ters çevirici, izleme satırları, `4`, `5`, `7`, `8`, `9`, `A`, `B`, `C` işlem kodları, `INVALID INSTRUCTION`, `STEP LIMIT REACHED` |
 | **C — Kayan Nokta ve Test** | *Ad Soyad* | `float8.py`, `tests/` | 8 bitlik kayan nokta kodlama/çözme, `6` işlem kodu, `FLOAT OVERFLOW`, elle hesaplanmış testler, otomatik test çalıştırıcı |
 
@@ -62,24 +62,26 @@ Her satırda bir kayıt: `ADRES: DEĞER ; isteğe bağlı açıklama`
 - 256 hücreli bellek (`00`–`FF`), her hücre 1 bayt
 - `PC` (1 bayt), `IR` (2 bayt); her komut 2 bayt
 
-| Kod | İşlenen | Açıklama |
-| :-: | :-: | :--- |
-| 1 | `RXY` | R <- bellek[XY] |
-| 2 | `RXY` | R <- XY sayısı |
-| 3 | `RXY` | bellek[XY] <- R |
-| 4 | `0RS` | R yazmacını S'ye kopyala |
-| 5 | `RST` | R <- S + T (ikiye tümleyen) |
-| 6 | `RST` | R <- S + T (8 bit kayan nokta) |
-| 7 | `RST` | R <- S OR T |
-| 8 | `RST` | R <- S AND T |
-| 9 | `RST` | R <- S XOR T |
-| A | `R0X` | R yazmacını X kez sağa döndür |
-| B | `RXY` | R == R0 ise XY'ye atla |
-| C | `000` | DUR |
-| D | `R0S` | R <- bellek[S yazmacındaki adres] |
-| E | `R0S` | bellek[S yazmacındaki adres] <- R |
-| F | `R0X` | Yazdır (X=0 hex, 1 işaretli onluk, 2 ASCII, 3 kayan nokta) |
+## Desteklenen Komut Kümesi
+`1`–`C` arası komutlar Brookshear Ek C'den gelir; **D**, **E** ve **F** komutları bu projeye özeldir:
 
+| İşlem kodu | İşlenen | Ne yapar |
+| :-: | :-: | :--- |
+| 1 | `RXY` | R yazmacına XY bellek hücresindeki değeri yükle (LOAD) |
+| 2 | `RXY` | R yazmacına XY sayısını yükle (LOAD) |
+| 3 | `RXY` | R yazmacını XY bellek hücresine kaydet (STORE) |
+| 4 | `0RS` | R yazmacını S yazmacına kopyala (MOVE) |
+| 5 | `RST` | S + T'yi ikiye tümleyen tam sayılar olarak topla (ADD); sonucu R'ye yaz |
+| 6 | `RST` | S + T'yi 8 bitlik kayan noktalı sayılar olarak topla (ADD); sonucu R'ye yaz |
+| 7 | `RST` | S ve T'nin OR işlemi, sonuç R'ye |
+| 8 | `RST` | S ve T'nin AND işlemi, sonuç R'ye |
+| 9 | `RST` | S ve T'nin XOR işlemi, sonuç R'ye |
+| A | `R0X` | R yazmacını X kez birer bit sağa döndür (ROTATE) |
+| B | `RXY` | R, R0'a eşitse XY adresine atla (JUMP) (B0XY her zaman atlar) |
+| C | `000` | DUR (HALT) |
+| **D** | **`R0S`** | **R'ye, adresi S yazmacında bulunan bellek hücresindeki değeri yükle (LOAD)** |
+| **E** | **`R0S`** | **R'yi, adresi S yazmacında bulunan bellek hücresine kaydet (STORE)** |
+| **F** | **`R0X`** | **R yazmacını yazdır (OUTPUT). X=0: iki onaltılık basamak, X=1: işaretli onluk sayı, X=2: ASCII karakter, X=3: kayan noktalı değer** |
 ---
 
 ## Önemli Tasarım Kuralları
