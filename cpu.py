@@ -36,6 +36,10 @@ class CPU:
             self.registers[r] = self.registers[x] & self.registers[y]
         if opcode == 0x9:
             self.registers[r] = self.registers[x] ^ self.registers[y]
+        if opcode == 0x5:
+            self.registers[r] = ( self.registers[x] + self.registers[y] ) & 0xFF
+
+
             
 
         return None
