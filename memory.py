@@ -1,61 +1,64 @@
 class Memory:
     def __init__(self):
-        # 256 hücreli bellek, başlangıçta hepsi 0
-        self.memory = [0] * 256
+        self.cells = [0] * 256
 
     def read(self, address):
-        # 256 dışına taşarsa başa sararak okur
-        return self.memory[address % 256]
+        return self.cells[address % 256]
 
-    def write(self, address, value):
-        # Değer 8 bit (0-255) içine kırpılır ve sararak yazılır
-        self.memory[address % 256] = value & 0xFF
+    def write(self, address, value, track=True):
+        self.cells[address % 256] = value & 0xFF
+
+    def read_word(self, address):
+        return (self.read(address) << 8) | self.read(address + 1)
 
 
 def load_program(filename, mem):
-    lines = []
     errors = []
+    entries = []
 
     try:
-        # Dosyayı satır satır okuyup sondaki \n karakterini atar
         with open(filename, "r", encoding="utf-8") as f:
-            for satir in f:
-                line = satir.rstrip("\n")
-                lines.append(line)
+            lines = f.readlines()
+
     except OSError as e:
-        return [f"Dosya hatasi: {e}"]
+        return [f"  File error: {e}"]
 
-    for i, line in enumerate(lines, start=1):
-        # ';' sonrası yorumu atar, boş satırı geçer
-        clean_line = line.split(";")[0].strip()
-        if not clean_line:
-            continue
-        if ":" not in clean_line:
-            errors.append(f"Satir {i}: ':' yok")
+    for line_no, raw_line in enumerate(lines, start=1):
+
+        raw_clean = raw_line.rstrip("\r\n")
+        code = raw_clean.split(";", 1)[0].strip()
+
+        if not code:
             continue
 
-        # İlk ':' noktasından bölüp iki tarafın boşluklarını temizler
-        address, command = [p.strip() for p in clean_line.split(":", 1)]
+        if ":" not in code:
+            errors.append(f"  Line {line_no}: missing ':' in '{code}'")
+            continue
+
+        addr_str, val_str = [p.strip() for p in code.split(":", 1)]
+        if len(addr_str) != 2 or len(val_str) not in (2, 4):
+            errors.append(f"  Line {line_no}: invalid hex value '{code}'")
+            continue
+
         try:
-            # Adres ve komutu hex (16 tabanı) sayıya çevirir
-            addr = int(address, 16)
-            cmd = int(command, 16)
+            addr = int(addr_str, 16)
+            val = int(val_str, 16)
         except ValueError:
-            errors.append(f"Satir {i}: gecersiz hex")
+            errors.append(f"  Line {line_no}: invalid hex value '{code}'")
             continue
 
-        if len(address) != 2:
-            errors.append(f"Satir {i}: adres 2 hane olmali")
-            continue
+        entries.append((addr, val_str, val))
 
-        if len(command) == 4:
-            # 2 baytlık komutu üst ve alt bayt olarak yazar
-            mem.write(addr, (cmd >> 8) & 0xFF)
-            mem.write(addr + 1, cmd & 0xFF)
-        elif len(command) == 2:
-            # 1 baytlık veriyi tek hücreye yazar
-            mem.write(addr, cmd & 0xFF)
+    if errors:
+        return errors
+
+    for addr, val_str, val in entries:
+        if len(val_str) == 4:
+            a = int(val_str[:2], 16)
+            b = int(val_str[2:], 16)
+            mem.write(addr, a, track=False)
+            mem.write(addr + 1, b, track=False)
         else:
-            errors.append(f"Satir {i}: komut 2 veya 4 hane olmali")
+            mem.write(addr, val & 0xFF, track=False)
 
-    return errors
+    return []
