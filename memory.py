@@ -1,13 +1,16 @@
 class Memory:
     def __init__(self):
         self.cells = [0] * 256
+        self.changed = set()
 
     def read(self, address):
         return self.cells[address % 256]
 
     def write(self, address, value, track=True):
         self.cells[address % 256] = value & 0xFF
-
+        if track:
+            self.changed.add(address % 256)
+            
     def read_word(self, address):
         return (self.read(address) << 8) | self.read(address + 1)
 
@@ -36,6 +39,7 @@ def load_program(filename, mem):
             continue
 
         addr_str, val_str = [p.strip() for p in code.split(":", 1)]
+        
         if len(addr_str) != 2 or len(val_str) not in (2, 4):
             errors.append(f"  Line {line_no}: invalid hex value '{code}'")
             continue
