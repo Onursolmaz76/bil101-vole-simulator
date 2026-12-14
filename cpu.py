@@ -30,5 +30,12 @@ class CPU:
             return f"INVALID INSTRUCTION at PC={addr:02X}"
         if opcode == 0x4:
             self.registers[y] = self.registers[x]
+        if opcode == 0x7:
+            self.registers[r] = self.registers[x] | self.registers[y]
+        if opcode == 0x8:
+            self.registers[r] = self.registers[x] & self.registers[y]
+        if opcode == 0x9:
+            self.registers[r] = self.registers[x] ^ self.registers[y]
+            
 
         return None
