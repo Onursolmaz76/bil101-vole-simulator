@@ -1,0 +1,15 @@
+; Rol A: LOAD/STORE, dolayli D/E, F cikti modlari
+00: 2180 ; R1 <- 80 (pointer)
+02: 2241 ; R2 <- 41 ('A')
+04: E201 ; [R1] <- R2
+06: 2381 ; R3 <- 81
+08: 1490 ; R4 <- [90]
+0A: E403 ; [R3] <- R4
+0C: D503 ; R5 <- [R3]
+0E: D601 ; R6 <- [R1]
+10: F602 ; print R6 as ASCII
+12: F500 ; print R5 as hex
+14: F501 ; print R5 as decimal
+16: 3582 ; [82] <- R5
+18: C000
+90: 2A   ; data

@@ -1,0 +1,9 @@
+; Rol A: hatali satirlar, program calismamali
+00: 2005
+02 2107 ; missing colon
+04: 52G1 ; bad hex
+06: 320 ; 3 digits
+1FF: C0 ; bad address
+08: C000
+00: 11 ; already filled
+FF: C000 ; does not fit

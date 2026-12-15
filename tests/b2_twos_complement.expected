@@ -1,0 +1,12 @@
+OUTPUT:
+-128
+87
+-4
+
+FINAL STATE:
+HALT at PC=18 after 13 steps
+Registers:
+R0=7F R1=01 R2=80 R3=F0 R4=87 R5=FC R6=30 R7=CC
+R8=00 R9=00 RA=00 RB=00 RC=00 RD=00 RE=00 RF=00
+Changed memory:
+(none)

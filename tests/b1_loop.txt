@@ -1,0 +1,11 @@
+; Rol B: dongu ve atlama, 3+2+1
+00: 2000 ; R0 <- 00 (dongu sonu)
+02: 2103 ; R1 <- 03 (sayac)
+04: 22FF ; R2 <- FF (-1)
+06: 2300 ; R3 <- 00 (toplam)
+08: 5331 ; R3 <- R3 + R1
+0A: 5112 ; R1 <- R1 + R2
+0C: B110 ; R1 == R0 ise 10'a atla
+0E: B008 ; 08'e atla
+10: F301
+12: C000

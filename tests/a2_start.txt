@@ -1,0 +1,8 @@
+; ARGS: --start 10
+; Rol A: --start; 00'dan baslarsa hemen durur
+00: C000
+10: 2148 ; R1 <- 'H'
+12: F102
+14: 2169 ; R1 <- 'i'
+16: F102
+18: C000

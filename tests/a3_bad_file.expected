@@ -1,0 +1,7 @@
+ERRORS (program not run):
+line 3: missing ':' (expected ADDRESS: VALUE)
+line 4: invalid value '52G1' (expected 2 or 4 hex digits)
+line 5: invalid value '320' (expected 2 or 4 hex digits)
+line 6: invalid address '1FF' (expected 2 hex digits)
+line 8: cell 00 already filled by line 2
+line 9: 4-digit value at FF does not fit in memory

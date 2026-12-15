@@ -1,0 +1,8 @@
+; Rol B: kendini degistiren kod; 08'deki komut HALT'a doner
+00: 20C0 ; R0 <- C0
+02: 3008 ; [08] <- C0
+04: 2203
+06: F201
+08: 2101 ; C001 olur -> HALT
+0A: F101
+0C: C000
