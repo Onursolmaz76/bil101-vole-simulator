@@ -1,3 +1,14 @@
+def is_hex(text):
+    if len(text) == 0:
+        return False
+
+    chars = "0123456789abcdefABCDEF"
+    for ch in text:
+        if ch not in chars:
+            return False
+    return True
+
+
 class Memory:
     def __init__(self):
         self.cells = [0] * 256
@@ -7,10 +18,11 @@ class Memory:
         return self.cells[address % 256]
 
     def write(self, address, value, track=True):
-        self.cells[address % 256] = value & 0xFF
+        addr = address % 256
+        self.cells[addr] = value & 0xFF
         if track:
-            self.changed.add(address % 256)
-            
+            self.changed.add(addr)
+
     def read_word(self, address):
         return (self.read(address) << 8) | self.read(address + 1)
 
@@ -22,14 +34,11 @@ def load_program(filename, mem):
     try:
         with open(filename, "r", encoding="utf-8") as f:
             lines = f.readlines()
-
     except OSError as e:
         return [f"  File error: {e}"]
 
     for line_no, raw_line in enumerate(lines, start=1):
-
-        raw_clean = raw_line.rstrip("\r\n")
-        code = raw_clean.split(";", 1)[0].strip()
+        code = raw_line.rstrip("\r\n").split(";", 1)[0].strip()
 
         if not code:
             continue
@@ -39,30 +48,32 @@ def load_program(filename, mem):
             continue
 
         addr_str, val_str = [p.strip() for p in code.split(":", 1)]
-        
-        if len(addr_str) != 2 or len(val_str) not in (2, 4):
-            errors.append(f"  Line {line_no}: invalid hex value '{code}'")
+
+        if len(addr_str) != 2 or not is_hex(addr_str):
+            errors.append(f"  Line {line_no}: invalid hex address '{addr_str}'")
             continue
 
-        try:
-            addr = int(addr_str, 16)
-            val = int(val_str, 16)
-        except ValueError:
-            errors.append(f"  Line {line_no}: invalid hex value '{code}'")
+        if len(val_str) not in (2, 4) or not is_hex(val_str):
+            errors.append(f"  Line {line_no}: invalid hex value '{val_str}'")
             continue
 
-        entries.append((addr, val_str, val))
+        addr = int(addr_str, 16)
+        if len(val_str) == 4 and addr == 0xFF:
+            errors.append(f"  Line {line_no}: 4-hex value overflows memory at FF")
+            continue
+
+        entries.append((addr, val_str))
 
     if errors:
         return errors
 
-    for addr, val_str, val in entries:
+    for addr, val_str in entries:
         if len(val_str) == 4:
             a = int(val_str[:2], 16)
             b = int(val_str[2:], 16)
             mem.write(addr, a, track=False)
             mem.write(addr + 1, b, track=False)
         else:
-            mem.write(addr, val & 0xFF, track=False)
+            mem.write(addr, int(val_str, 16), track=False)
 
     return []
