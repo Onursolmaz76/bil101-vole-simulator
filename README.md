@@ -16,7 +16,7 @@ Her üye kendi modülünden bireysel olarak sorumludur ve kendi adına commit at
 | :--- | :--- | :--- | :--- |
 | **A — Bellek ve Yükleyici** | *Onur Solmaz* | `memory.py`, `vole.py` | 256 hücreli bellek, hata mesajlarıyla dosya okuma, `--start XY`, çıktı sıralaması (`OUTPUT`, `TRACE`, `FINAL STATE`), `1`, `2`, `3`, `D`, `E`, `F` işlem kodları |
 | **B — CPU Çekirdeği** | *Emirhan Çağlar Kurt* | `cpu.py` | 16 yazmaç, `PC`/`IR`, getir-çöz-yürüt döngüsü, ters çevirici, izleme satırları, `4`, `5`, `7`, `8`, `9`, `A`, `B`, `C` işlem kodları, `INVALID INSTRUCTION`, `STEP LIMIT REACHED` |
-| **C — Kayan Nokta ve Test** | *Ad Soyad* | `float8.py`, `tests/` | 8 bitlik kayan nokta kodlama/çözme, `6` işlem kodu, `FLOAT OVERFLOW`, elle hesaplanmış testler, otomatik test çalıştırıcı |
+| **C — Kayan Nokta ve Test** | *Ayberkhan Yüksel* | `float8.py`, `tests/` | 8 bitlik kayan nokta kodlama/çözme, `6` işlem kodu, `FLOAT OVERFLOW`, elle hesaplanmış testler, otomatik test çalıştırıcı |
 
 ---
 
