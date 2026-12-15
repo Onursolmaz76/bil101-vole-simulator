@@ -12,7 +12,8 @@ def is_hex(text):
 class Memory:
     def __init__(self):
         self.cells = [0] * 256
-        self.changed = set()
+        self.initial = [0] * 256
+        self.changed = []
 
     def read(self, address):
         return self.cells[address % 256]
@@ -20,11 +21,21 @@ class Memory:
     def write(self, address, value, track=True):
         addr = address % 256
         self.cells[addr] = value & 0xFF
-        if track:
-            self.changed.add(addr)
+        if track and addr not in self.changed:
+            self.changed.append(addr)
 
     def read_word(self, address):
         return (self.read(address) << 8) | self.read(address + 1)
+
+    def snapshot(self):
+        self.initial = self.cells[:]
+
+    def get_changed(self):
+        result = []
+        for addr in sorted(self.changed):
+            if self.cells[addr] != self.initial[addr]:
+                result.append((addr, self.initial[addr], self.cells[addr]))
+        return result
 
 
 def load_program(filename, mem):
