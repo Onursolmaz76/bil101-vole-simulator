@@ -1,10 +1,10 @@
 class CPU:
     def __init__(self, bellek, start_addr=0):
-        self.bellek = bellek               # dışarıdan gelen bellek nesnesi
-        self.registers = [0] * 16          # R0'dan RF'ye 16 yazmaç, hepsi 0x00 başlar
-        self.pc = start_addr & 0xFF        # başlangıç adresi (1 bayt sınırında: 00-FF)
-        self.ir = 0                        # 2 baytlık komut yazmacı (başlangıçta 0)
-        self.steps = 0                     # çalıştırılan adım sayacı
+        self.bellek = bellek               
+        self.registers = [0] * 16        
+        self.pc = start_addr & 0xFF       
+        self.ir = 0                        
+        self.steps = 0                     
 
     def step(self):
         if self.steps >= 1000:
@@ -38,6 +38,9 @@ class CPU:
             self.registers[r] = self.registers[x] ^ self.registers[y]
         if opcode == 0x5:
             self.registers[r] = ( self.registers[x] + self.registers[y] ) & 0xFF
+        if opcode == 0xB:
+            if self.registers[r] == self.registers[0]:
+                self.pc = ( x << 4) | y
 
 
             
