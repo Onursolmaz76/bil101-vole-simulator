@@ -1,7 +1,5 @@
 OUTPUT:
   6
-
-
 FINAL STATE:
   HALT at PC=12 after 17 steps
   R0=00 R1=00 R2=FF R3=06 R4=00 R5=00 R6=00 R7=00
