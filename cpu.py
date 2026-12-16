@@ -5,7 +5,10 @@ class CPU:
         self.registers = [0] * 16        
         self.pc = start_addr & 0xFF       
         self.ir = 0                        
-        self.steps = 0                     
+        self.steps = 0 
+        self.son_komut = ""
+        self.son_efekt = ""
+        self.son_addr = 0
 
     def step(self):
         if self.steps >= 1000:
@@ -24,12 +27,16 @@ class CPU:
         y = self.ir & 0xF
         self.tasma=False
         self.son_komut = self.disassemble(opcode, r, x, y)
+        onceki = self.registers[:]
+        self.son_addr = addr
 
         if opcode == 0xC:
             self.pc = addr
+            self.son_efekt = ""
             return f"HALT at PC={addr:02X}"
         if opcode == 0x0:
             self.pc = addr
+            self.son_efekt = ""
             return f"INVALID INSTRUCTION at PC={addr:02X}"
         
         if opcode == 0x4:
@@ -63,9 +70,17 @@ class CPU:
                 deger = (deger >> 1) | (dusen << 7)
             self.registers[r] = deger
 
+        degisenler = []
+        for i in range(16):
+            if self.registers[i] != onceki[i]:
+                degisenler.append(f"R{i:X}={self.registers[i]:02X}")
+        self.son_efekt = " ".join(degisenler)
+
+              
+        
         return None
 
-     def run(self):
+    def run(self):
         while True:
             sonuc = self.step()
             if sonuc is not None:
@@ -97,8 +112,22 @@ class CPU:
             return f"JUMP {xy:02X} if R{r:X} == R0"
         if opcode == 0xC:
             return "HALT"
+        if opcode == 0xD:
+            return f"LOAD R{r:X} <- [R{y:X}]"
+        if opcode == 0xE:
+            return f"STORE [R{y:X}] <- R{r:X}"
         if opcode == 0xF:
-            return f"PRINT R{r:X}"
+            if y == 1:
+                return f"OUT R{r:X} as signed"
+            if y == 0:
+                return f"OUT R{r:X} as hex"
+            if y == 2:
+                return f"OUT R{r:X} as char"
+            if y == 3:
+                return f"OUT R{r:X} as float"
+      
+        
+        
         return "INVALID"
 
 
