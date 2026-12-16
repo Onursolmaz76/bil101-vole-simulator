@@ -24,9 +24,6 @@ class Memory:
         if track and addr not in self.changed:
             self.changed.append(addr)
 
-    def read_word(self, address):
-        return (self.read(address) << 8) | self.read(address + 1)
-
     def snapshot(self):
         self.initial = self.cells[:]
 

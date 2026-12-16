@@ -1,7 +1,8 @@
-ERRORS (program not run):
-line 3: missing ':' (expected ADDRESS: VALUE)
-line 4: invalid value '52G1' (expected 2 or 4 hex digits)
-line 5: invalid value '320' (expected 2 or 4 hex digits)
-line 6: invalid address '1FF' (expected 2 hex digits)
-line 8: cell 00 already filled by line 2
-line 9: 4-digit value at FF does not fit in memory
+LOAD ERRORS:
+  Line 3: missing ':' in '02 2107'
+  Line 4: invalid hex value '04: 52G1'
+  Line 5: invalid hex value '06: 320'
+  Line 6: invalid hex address '1FF: C0'
+  Line 8: cell 00 already filled by line 2 in '00: 11'
+  Line 9: 4-digit value at FF does not fit in 'FF: C000'
+6 error(s) found. Program not run.

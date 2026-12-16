@@ -6,17 +6,17 @@ from memory import Memory, is_hex, load_program
 
 
 def format_registers(registers):
-    satir1 = " ".join(f"R{i:X}={registers[i]:02X}" for i in range(8))
-    satir2 = " ".join(f"R{i:X}={registers[i]:02X}" for i in range(8, 16))
-    return [f"  {satir1}", f"  {satir2}"]
+    row1 = " ".join(f"R{i:X}={registers[i]:02X}" for i in range(8))
+    row2 = " ".join(f"R{i:X}={registers[i]:02X}" for i in range(8, 16))
+    return [f"  {row1}", f"  {row2}"]
 
 
 def format_changed_memory(mem):
-    degisenler = mem.get_changed()
-    if not degisenler:
+    changed = mem.get_changed()
+    if not changed:
         return "  Changed memory: none"
-    parcalar = [f"[{addr:02X}]={new:02X}" for addr, _old, new in degisenler]
-    return f"  Changed memory: {', '.join(parcalar)}"
+    parts = [f"[{addr:02X}]={new:02X}" for addr, _old, new in changed]
+    return f"  Changed memory: {', '.join(parts)}"
 
 
 def main():
@@ -49,6 +49,8 @@ def main():
     if args.trace:
         while True:
             stop_reason = cpu.step()
+            if stop_reason == "STEP LIMIT REACHED":
+                break
             efekt = cpu.son_efekt
             if cpu.tasma:
                 efekt = f"{efekt}, OVERFLOW" if efekt else "OVERFLOW"
@@ -70,9 +72,9 @@ def main():
 
     if args.trace:
         print("TRACE:")
-        print("  STEP PC IR   INSTRUCTION          EFFECT")
+        print("  STEP PC IR    INSTRUCTION            EFFECT")
         for step_no, pc_str, ir_str, inst_str, eff_str in trace_rows:
-            print(f"  {step_no:>4} {pc_str} {ir_str} {inst_str:<20} {eff_str}")
+            print(f"  {step_no:>4} {pc_str} {ir_str}  {inst_str:<22} {eff_str}".rstrip())
 
     print("FINAL STATE:")
     print(f"  {stop_reason} after {cpu.steps} steps")
