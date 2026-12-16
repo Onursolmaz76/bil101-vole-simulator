@@ -1,5 +1,6 @@
 class CPU:
     def __init__(self, bellek, start_addr=0):
+        self.tasma=False
         self.bellek = bellek               
         self.registers = [0] * 16        
         self.pc = start_addr & 0xFF       
@@ -21,6 +22,8 @@ class CPU:
         r = (self.ir >> 8) & 0xF
         x = (self.ir >> 4) & 0xF
         y = self.ir & 0xF
+        self.tasma=False
+        self.son_komut = self.disassemble(opcode, r, x, y)
 
         if opcode == 0xC:
             self.pc = addr
@@ -28,19 +31,37 @@ class CPU:
         if opcode == 0x0:
             self.pc = addr
             return f"INVALID INSTRUCTION at PC={addr:02X}"
+        
         if opcode == 0x4:
             self.registers[y] = self.registers[x]
+        
         if opcode == 0x7:
             self.registers[r] = self.registers[x] | self.registers[y]
+        
         if opcode == 0x8:
             self.registers[r] = self.registers[x] & self.registers[y]
+        
         if opcode == 0x9:
             self.registers[r] = self.registers[x] ^ self.registers[y]
+        
         if opcode == 0x5:
-            self.registers[r] = ( self.registers[x] + self.registers[y] ) & 0xFF
+            a = self.registers[x]
+            b = self.registers[y]
+            sonuc = (a + b) & 0xFF
+            self.registers[r] = sonuc
+            tasma = ((a >> 7) == (b >> 7)) and ((a >> 7) != (sonuc >> 7))
+            self.tasma = tasma
+        
         if opcode == 0xB:
             if self.registers[r] == self.registers[0]:
                 self.pc = ( x << 4) | y
+        
+        if opcode == 0xA:
+            deger = self.registers[r]
+            for _ in range(y):
+                dusen = deger & 1
+                deger = (deger >> 1) | (dusen << 7)
+            self.registers[r] = deger
 
         return None
 
@@ -49,5 +70,35 @@ class CPU:
             sonuc = self.step()
             if sonuc is not None:
                 return sonuc
+
+    def disassemble(self, opcode, r, x, y):
+        xy = (x << 4) | y
+        if opcode == 0x1:
+            return f"LOAD R{r:X} <- [{xy:02X}]"
+        if opcode == 0x2:
+            return f"LOAD R{r:X} <- {xy:02X}"
+        if opcode == 0x3:
+            return f"STORE [{xy:02X}] <- R{r:X}"
+        if opcode == 0x4:
+            return f"MOVE R{y:X} <- R{x:X}"
+        if opcode == 0x5:
+            return f"ADD R{r:X} <- R{x:X} + R{y:X}"
+        if opcode == 0x6:
+            return f"FADD R{r:X} <- R{x:X} + R{y:X}"
+        if opcode == 0x7:
+            return f"OR R{r:X} <- R{x:X} | R{y:X}"
+        if opcode == 0x8:
+            return f"AND R{r:X} <- R{x:X} & R{y:X}"
+        if opcode == 0x9:
+            return f"XOR R{r:X} <- R{x:X} ^ R{y:X}"
+        if opcode == 0xA:
+            return f"ROT R{r:X} >> {y}"
+        if opcode == 0xB:
+            return f"JUMP {xy:02X} if R{r:X} == R0"
+        if opcode == 0xC:
+            return "HALT"
+        if opcode == 0xF:
+            return f"PRINT R{r:X}"
+        return "INVALID"
 
 
