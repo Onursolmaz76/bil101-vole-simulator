@@ -62,7 +62,10 @@ Her satırda bir kayıt: `ADRES: DEĞER ; isteğe bağlı açıklama`
 - 256 hücreli bellek (`00`–`FF`), her hücre 1 bayt
 - `PC` (1 bayt), `IR` (2 bayt); her komut 2 bayt
 
+---
+
 ## Desteklenen Komut Kümesi
+
 `1`–`C` arası komutlar Brookshear Ek C'den gelir; **D**, **E** ve **F** komutları bu projeye özeldir:
 
 | İşlem kodu | İşlenen | Ne yapar |
@@ -82,13 +85,14 @@ Her satırda bir kayıt: `ADRES: DEĞER ; isteğe bağlı açıklama`
 | **D** | **`R0S`** | **R'ye, adresi S yazmacında bulunan bellek hücresindeki değeri yükle (LOAD)** |
 | **E** | **`R0S`** | **R'yi, adresi S yazmacında bulunan bellek hücresine kaydet (STORE)** |
 | **F** | **`R0X`** | **R yazmacını yazdır (OUTPUT). X=0: iki onaltılık basamak, X=1: işaretli onluk sayı, X=2: ASCII karakter, X=3: kayan noktalı değer** |
+
 ---
 
 ## Önemli Tasarım Kuralları
 
 - Program ve veri **aynı bellekte** durur; komutlar her adımda bellekten okunur (kendi kendini değiştiren kod çalışır).
-- Her adım: (a) `PC`, `PC+1` → `IR`; (b) `PC += 2`; (c) komutu yürüt. Atlamada `PC` yerine `XY` yazılır.
-- `PC` 1 bayttır, `FE + 2 = 00`.
+- Her adım: (a) `PC`, `PC+1` → `IR`; (b) `PC += 2`; (c) komutu yürüt; atlamada `PC` yerine `XY` yazılır.
+- `PC` 1 bayttır ve `FE + 2 = 00` şeklinde sarar.
 - Program durduğunda `PC` sıfırlanmaz; son durum durduğu komutun adresini bildirir.
 - `C` her zaman durdurur; `0` işlem kodu `INVALID INSTRUCTION at PC=XY` ile durur.
 - Tam sayı taşması trace'te bildirilir ama program durmaz.
@@ -100,24 +104,27 @@ Her satırda bir kayıt: `ADRES: DEĞER ; isteğe bağlı açıklama`
 ## Dosya Yapısı
 
 ```text
-memory.py    bellek, yükleyici, dosya okuma
-cpu.py       yazmaçlar, komut döngüsü, komutlar, ters çevirici
-float8.py    8 bitlik kayan nokta
-vole.py      komut satırı, çıktı
-tests/       test programları, elle hesaplanmış beklenen çıktılar, test çalıştırıcı
+memory.py          bellek, yükleyici, dosya okuma
+cpu.py             yazmaçlar, komut döngüsü, komutlar, ters çevirici
+float8.py          8 bitlik kayan nokta
+vole.py            komut satırı, çıktı
+tests/
+  run_tests.py     otomatik test çalıştırıcı
+  *.txt            test programları (; ARGS: --trace / --start XY desteğiyle)
+  *.expected       elle hesaplanmış beklenen çıktılar
 ```
 
 ---
 
 ## Testler
 
+Tüm testleri otomatik çalıştırmak için:
+
 ```bash
 python tests/run_tests.py
 ```
 
-*(Çalıştırıcının gerçek adını yazın.)* Her testin beklenen çıktısı **elle hesaplanmıştır**.
-
----
+`run_tests.py`, `tests/` klasöründeki 12 test programını (`a1_indirect`–`a3_bad_file`, `b1_loop`–`b5_invalid`, `c1_float`–`c2_float_overflow`, `example`, `example_add`) varsa `; ARGS:` bayraklarıyla çalıştırıp `.expected` dosyalarıyla karşılaştırır. Tüm beklenen çıktılar **elle hesaplanmıştır**.
 
 ## Teslim Bağlantıları
 
