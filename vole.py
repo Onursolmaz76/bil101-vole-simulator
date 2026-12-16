@@ -1,16 +1,85 @@
 import argparse
 import sys
 
-parser = argparse.ArgumentParser(description="Vole Simulator")
-parser.add_argument("file", help="path to the program file to load")
-parser.add_argument("--trace", action="store_true", help="run simulation step by step")
-parser.add_argument("--start", default="00", help="starting PC address in 2 hex digits (default: 00)")
+from cpu import CPU
+from memory import Memory, is_hex, load_program
 
-args = parser.parse_args()
 
-start_str = args.start.strip()
-if len(start_str) != 2 or not all(c in "0123456789abcdefABCDEF" for c in start_str):
-    print(f"Error: invalid --start address '{args.start}' (expected 2 hex digits)", file=sys.stderr)
-    sys.exit(1)
+def format_registers(registers):
+    satir1 = " ".join(f"R{i:X}={registers[i]:02X}" for i in range(8))
+    satir2 = " ".join(f"R{i:X}={registers[i]:02X}" for i in range(8, 16))
+    return [f"  {satir1}", f"  {satir2}"]
 
-start_address = int(start_str, 16)
+
+def format_changed_memory(mem):
+    degisenler = mem.get_changed()
+    if not degisenler:
+        return "  Changed memory: none"
+    parcalar = [f"[{addr:02X}]={new:02X}" for addr, _old, new in degisenler]
+    return f"  Changed memory: {', '.join(parcalar)}"
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Vole Simulator")
+    parser.add_argument("file", help="path to the program file to load")
+    parser.add_argument("--trace", action="store_true", help="run simulation step by step")
+    parser.add_argument("--start", default="00", help="starting PC address in 2 hex digits (default: 00)")
+
+    args = parser.parse_args()
+
+    start_str = args.start.strip()
+    if len(start_str) != 2 or not is_hex(start_str):
+        print(f"Error: invalid --start address '{args.start}' (expected 2 hex digits)", file=sys.stderr)
+        sys.exit(1)
+
+    start_address = int(start_str, 16)
+
+    mem = Memory()
+    errors = load_program(args.file, mem)
+    if errors:
+        print("LOAD ERRORS:")
+        for err in errors:
+            print(f"  {err}")
+        print(f"{len(errors)} error(s) found. Program not run.")
+        sys.exit(1)
+
+    cpu = CPU(mem, start_addr=start_address)
+    trace_rows = []
+
+    if args.trace:
+        while True:
+            stop_reason = cpu.step()
+            efekt = cpu.son_efekt
+            if cpu.tasma:
+                efekt = f"{efekt}, OVERFLOW" if efekt else "OVERFLOW"
+            trace_rows.append((
+                str(cpu.steps),
+                f"{cpu.son_addr:02X}",
+                f"{cpu.ir:04X}",
+                cpu.son_komut,
+                efekt,
+            ))
+            if stop_reason is not None:
+                break
+    else:
+        stop_reason = cpu.run()
+
+    print("OUTPUT:")
+    for out_line in cpu.outputs:
+        print(f"  {out_line}")
+
+    if args.trace:
+        print("TRACE:")
+        print("  STEP PC IR   INSTRUCTION          EFFECT")
+        for step_no, pc_str, ir_str, inst_str, eff_str in trace_rows:
+            print(f"  {step_no:>4} {pc_str} {ir_str} {inst_str:<20} {eff_str}")
+
+    print("FINAL STATE:")
+    print(f"  {stop_reason} after {cpu.steps} steps")
+    for reg_line in format_registers(cpu.registers):
+        print(reg_line)
+    print(format_changed_memory(mem))
+
+
+if __name__ == "__main__":
+    main()

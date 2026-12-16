@@ -50,35 +50,38 @@ def load_program(filename, mem):
         return [f"File error: {e}"]
 
     for line_no, raw_line in enumerate(lines, start=1):
-        code = raw_line.rstrip("\r\n").split(";", 1)[0].strip()
+        clean_line = raw_line.rstrip("\r\n")
+        code = clean_line.split(";", 1)[0].strip()
 
         if not code:
             continue
 
         if ":" not in code:
-            errors.append(f"line {line_no}: missing ':' (expected ADDRESS: VALUE)")
+            errors.append(f"Line {line_no}: missing ':' in '{code}'")
             continue
 
         addr_str, val_str = [p.strip() for p in code.split(":", 1)]
 
         if len(addr_str) != 2 or not is_hex(addr_str):
-            errors.append(f"line {line_no}: invalid address '{addr_str}' (expected 2 hex digits)")
+            errors.append(f"Line {line_no}: invalid hex address '{code}'")
             continue
 
         if len(val_str) not in (2, 4) or not is_hex(val_str):
-            errors.append(f"line {line_no}: invalid value '{val_str}' (expected 2 or 4 hex digits)")
+            errors.append(f"Line {line_no}: invalid hex value '{code}'")
             continue
 
         addr = int(addr_str, 16)
         if len(val_str) == 4 and addr == 0xFF:
-            errors.append(f"line {line_no}: 4-digit value at FF does not fit in memory")
+            errors.append(f"Line {line_no}: 4-digit value at FF does not fit in '{code}'")
             continue
 
         addrs = [addr, addr + 1] if len(val_str) == 4 else [addr]
         conflict = False
         for a in addrs:
             if a in filled:
-                errors.append(f"line {line_no}: cell {a:02X} already filled by line {filled[a]}")
+                errors.append(
+                    f"Line {line_no}: cell {a:02X} already filled by line {filled[a]} in '{code}'"
+                )
                 conflict = True
                 break
         if conflict:
