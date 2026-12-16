@@ -125,9 +125,3 @@ python tests/run_tests.py
 ```
 
 `run_tests.py`, `tests/` klasöründeki 12 test programını (`a1_indirect`–`a3_bad_file`, `b1_loop`–`b5_invalid`, `c1_float`–`c2_float_overflow`, `example`, `example_add`) varsa `; ARGS:` bayraklarıyla çalıştırıp `.expected` dosyalarıyla karşılaştırır. Tüm beklenen çıktılar **elle hesaplanmıştır**.
-
-## Teslim Bağlantıları
-
-- Rapor: *(bağlantı)*
-- Ekip videosu: *(bağlantı)*
-- Katkı günlüğü: *(bağlantı)*
