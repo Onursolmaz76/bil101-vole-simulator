@@ -41,12 +41,13 @@ class Memory:
 def load_program(filename, mem):
     errors = []
     entries = []
+    filled = {}
 
     try:
         with open(filename, "r", encoding="utf-8") as f:
             lines = f.readlines()
-    except OSError as e:
-        return [f"  File error: {e}"]
+    except (OSError, UnicodeDecodeError) as e:
+        return [f"File error: {e}"]
 
     for line_no, raw_line in enumerate(lines, start=1):
         code = raw_line.rstrip("\r\n").split(";", 1)[0].strip()
@@ -55,23 +56,36 @@ def load_program(filename, mem):
             continue
 
         if ":" not in code:
-            errors.append(f"  Line {line_no}: missing ':' in '{code}'")
+            errors.append(f"line {line_no}: missing ':' (expected ADDRESS: VALUE)")
             continue
 
         addr_str, val_str = [p.strip() for p in code.split(":", 1)]
 
         if len(addr_str) != 2 or not is_hex(addr_str):
-            errors.append(f"  Line {line_no}: invalid hex address '{addr_str}'")
+            errors.append(f"line {line_no}: invalid address '{addr_str}' (expected 2 hex digits)")
             continue
 
         if len(val_str) not in (2, 4) or not is_hex(val_str):
-            errors.append(f"  Line {line_no}: invalid hex value '{val_str}'")
+            errors.append(f"line {line_no}: invalid value '{val_str}' (expected 2 or 4 hex digits)")
             continue
 
         addr = int(addr_str, 16)
         if len(val_str) == 4 and addr == 0xFF:
-            errors.append(f"  Line {line_no}: 4-hex value overflows memory at FF")
+            errors.append(f"line {line_no}: 4-digit value at FF does not fit in memory")
             continue
+
+        addrs = [addr, addr + 1] if len(val_str) == 4 else [addr]
+        conflict = False
+        for a in addrs:
+            if a in filled:
+                errors.append(f"line {line_no}: cell {a:02X} already filled by line {filled[a]}")
+                conflict = True
+                break
+        if conflict:
+            continue
+
+        for a in addrs:
+            filled[a] = line_no
 
         entries.append((addr, val_str))
 
@@ -85,6 +99,8 @@ def load_program(filename, mem):
             mem.write(addr, a, track=False)
             mem.write(addr + 1, b, track=False)
         else:
-            mem.write(addr, int(val_str, 16), track=False)
+            a = int(val_str, 16)
+            mem.write(addr, a, track=False)
 
+    mem.snapshot()
     return []
