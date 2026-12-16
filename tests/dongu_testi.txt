@@ -1,0 +1,8 @@
+; Test 2: Conditional jump and loop control
+00: 2003
+02: 2100
+04: 2201
+06: B10C
+08: 5112
+0A: B006
+0C: C000
