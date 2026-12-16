@@ -42,7 +42,12 @@ class CPU:
             if self.registers[r] == self.registers[0]:
                 self.pc = ( x << 4) | y
 
-
-            
-
         return None
+
+     def run(self):
+        while True:
+            sonuc = self.step()
+            if sonuc is not None:
+                return sonuc
+
+
